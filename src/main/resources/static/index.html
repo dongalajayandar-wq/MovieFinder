@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-ambient" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="header-left">
+        <button class="icon-btn menu-btn" id="menuResetBtn" type="button" title="Reset view" aria-label="Reset view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="15" y2="12"></line>
+            <line x1="4" y1="17" x2="11" y2="17"></line>
+          </svg>
+        </button>
+        <div class="greeting-group">
+          <h1 class="greeting">Hello, Movie Buff!</h1>
+          <span class="greeting-sub" id="movieCountLabel"></span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <span class="api-status-pill" id="apiStatusPill" title="Backend connection status" hidden>
+          <span class="status-dot"></span>
+          <span class="status-text"></span>
+        </span>
+        <button class="primary-btn add-movie-btn" id="openAddBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Movie</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Browse View -->
+    <main class="main-content" id="browseView">
+      <!-- Search Bar -->
+      <section class="search-section" aria-label="Search movies">
+        <div class="search-bar">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search by movie name, hero, or year…"
+            autocomplete="off"
+            aria-label="Search movies"
+          >
+          <button class="clear-search-btn" id="clearSearchBtn" type="button" aria-label="Clear search" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Error Banner -->
+      <section class="error-banner" id="errorBanner" role="alert" hidden>
+        <div class="error-banner-icon" aria-hidden="true">!</div>
+        <div class="error-banner-body">
+          <h2 id="errorTitle"></h2>
+          <p id="errorMessage"></p>
+        </div>
+        <button class="secondary-btn" id="retryBtn" type="button">Retry</button>
+      </section>
+
+      <!-- Most Popular Carousel -->
+      <section class="section-block" id="popularSection" aria-labelledby="popularHeading">
+        <div class="section-header">
+          <h2 id="popularHeading">Most Popular</h2>
+          <div class="carousel-controls" id="carouselControls" hidden>
+            <button class="circle-ctrl-btn" id="carouselPrevBtn" type="button" aria-label="Previous featured movie">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button class="circle-ctrl-btn" id="carouselNextBtn" type="button" aria-label="Next featured movie">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="carousel-viewport" id="carouselViewport">
+          <div class="carousel-track" id="carouselTrack"></div>
+        </div>
+        <div class="carousel-dots" id="carouselDots" role="tablist" aria-label="Featured movie slides"></div>
+      </section>
+
+      <!-- Quick Filter & Action Tiles (inspired by Dribbble 4-icon strip) -->
+      <section class="quick-tiles" aria-label="Quick filters and actions">
+        <button class="tile-btn active" type="button" data-filter="all">
+          <span class="tile-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="6.5" height="6.5" rx="1.6"></rect>
+              <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"></rect>
+              <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"></rect>
+              <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"></rect>
+            </svg>
+          </span>
+          <span class="tile-label">All Movies</span>
+        </button>
+
+        <button class="tile-btn" type="button" data-filter="top-rated">
+          <span class="tile-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 3 14.9 8.88 21.4 9.82 16.7 14.4 17.8 20.88 12 17.82 6.2 20.88 7.3 14.4 2.6 9.82 9.1 8.88 12 3"></polygon>
+            </svg>
+          </span>
+          <span class="tile-label">Top Rated</span>
+        </button>
+
+        <button class="tile-btn" type="button" data-filter="recent">
+          <span class="tile-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.5"></circle>
+              <circle cx="12" cy="8" r="1.2" fill="currentColor"></circle>
+              <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
+              <circle cx="8" cy="12" r="1.2" fill="currentColor"></circle>
+              <circle cx="16" cy="12" r="1.2" fill="currentColor"></circle>
+            </svg>
+          </span>
+          <span class="tile-label">Recent</span>
+        </button>
+
+        <button class="tile-btn" type="button" id="tileAddBtn">
+          <span class="tile-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect>
+              <line x1="12" y1="8.7" x2="12" y2="15.3"></line>
+              <line x1="8.7" y1="12" x2="15.3" y2="12"></line>
+            </svg>
+          </span>
+          <span class="tile-label">Add Movie</span>
+        </button>
+      </section>
+
+      <!-- Movie Grid Section -->
+      <section class="section-block" aria-labelledby="libraryHeading">
+        <div class="section-header">
+          <h2 id="libraryHeading">Your Movies</h2>
+          <span class="section-meta" id="resultsMeta"></span>
+        </div>
+
+        <!-- Loading Skeletons -->
+        <div class="movie-grid" id="loadingGrid" aria-label="Loading movies">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+
+        <!-- Live Movie Cards -->
+        <div class="movie-grid" id="movieGrid" hidden></div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+              <line x1="7" y1="5" x2="7" y2="19"></line>
+              <line x1="17" y1="5" x2="17" y2="19"></line>
+              <line x1="3" y1="10" x2="7" y2="10"></line>
+              <line x1="3" y1="14" x2="7" y2="14"></line>
+              <line x1="17" y1="10" x2="21" y2="10"></line>
+              <line x1="17" y1="14" x2="21" y2="14"></line>
+            </svg>
+          </div>
+          <h3 id="emptyTitle">No movies found</h3>
+          <p id="emptyMessage">Add your first movie to see it appear here from MySQL.</p>
+          <button class="primary-btn" id="emptyActionBtn" type="button">Add Movie</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Floating Navigation Bar (matches Dribbble reference) -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="nav-item active" type="button" data-nav="all" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"></path>
+        </svg>
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" type="button" data-nav="top-rated" aria-label="Top rated movies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 3 15 9 21.5 9.9 16.75 14.5 17.85 21 12 17.9 6.15 21 7.25 14.5 2.5 9.9 9 9 12 3"></polygon>
+        </svg>
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item nav-add" type="button" data-nav="add" aria-label="Add movie">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" type="button" data-nav="recent" aria-label="Recent releases">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+          <line x1="8" y1="2.5" x2="8" y2="6"></line>
+          <line x1="16" y1="2.5" x2="16" y2="6"></line>
+          <line x1="3" y1="9.5" x2="21" y2="9.5"></line>
+        </svg>
+        <span class="nav-dot"></span>
+      </button>
+      <button class="nav-item" type="button" data-nav="search" aria-label="Search movies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.8"></circle>
+          <line x1="20" y1="20" x2="16" y2="16"></line>
+        </svg>
+        <span class="nav-dot"></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Movie Details View Overlay (modeled on right Dribbble screen) -->
+  <div class="overlay" id="detailsOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+    <div class="overlay-backdrop" data-close="details"></div>
+    <article class="detail-screen">
+      <div class="detail-hero" id="detailHeroBackdrop">
+        <img class="detail-hero-blur" id="detailHeroBlur" alt="" aria-hidden="true" hidden>
+        <img class="detail-hero-img" id="detailHeroImg" alt="" hidden>
+        <button class="detail-back-btn" id="closeDetailsBtn" type="button" aria-label="Back to movies">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 14 4 9 9 4"></polyline>
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+          </svg>
+        </button>
+        <div class="detail-watermark" id="detailWatermark" aria-hidden="true"></div>
+        <div class="detail-hero-scrim" aria-hidden="true"></div>
+      </div>
+
+      <div class="detail-sheet">
+        <div class="sheet-handle" aria-hidden="true"></div>
+
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <p class="detail-subtitle" id="detailSubtitle"></p>
+
+        <div class="detail-meta-row">
+          <div class="detail-badges">
+            <span class="meta-pill" id="detailYearPill"></span>
+            <span class="meta-pill" id="detailIdPill"></span>
+            <span class="imdb-badge" id="detailRatingBadge">
+              <span class="imdb-tag">★</span>
+              <span id="detailRatingValue"></span>
+            </span>
+          </div>
+
+          <div class="detail-icon-actions">
+            <button class="detail-action-icon" id="detailEditIconBtn" type="button" title="Edit movie" aria-label="Edit movie">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </button>
+            <button class="detail-action-icon danger" id="detailDeleteIconBtn" type="button" title="Delete movie" aria-label="Delete movie">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-info-grid">
+          <div class="info-cell">
+            <span class="info-label">Movie Name</span>
+            <span class="info-value" id="detailFieldName"></span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">Hero</span>
+            <span class="info-value" id="detailFieldHero"></span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">Rating</span>
+            <span class="info-value" id="detailFieldRating"></span>
+          </div>
+          <div class="info-cell">
+            <span class="info-label">Release Year</span>
+            <span class="info-value" id="detailFieldYear"></span>
+          </div>
+        </div>
+
+        <div class="detail-cast-section">
+          <div class="cast-header">
+            <h3>Cast</h3>
+            <span>Lead</span>
+          </div>
+          <div class="cast-row">
+            <div class="cast-card">
+              <div class="cast-avatar" id="detailHeroAvatar"></div>
+              <span class="cast-name" id="detailHeroName"></span>
+              <span class="cast-role">Hero</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-footer-actions">
+          <button class="primary-btn" id="detailEditBtn" type="button">Edit Movie</button>
+          <button class="danger-btn" id="detailDeleteBtn" type="button">Delete Movie</button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Add / Edit Movie Modal -->
+  <div class="overlay" id="formOverlay" role="dialog" aria-modal="true" aria-labelledby="formModalTitle" hidden>
+    <div class="overlay-backdrop" data-close="form"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="formModalTitle">Add Movie</h2>
+          <p class="modal-subtitle" id="formModalSubtitle">Save a new movie to MySQL via Spring Boot.</p>
+        </div>
+        <button class="icon-btn" id="closeFormBtn" type="button" aria-label="Close form">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="movieForm" novalidate>
+        <input type="hidden" id="movieIdInput">
+
+        <div class="form-group">
+          <label for="movienameInput">Movie Name <span class="req">*</span></label>
+          <input type="text" id="movienameInput" name="moviename" placeholder="e.g., Avatar" maxlength="255" required>
+          <span class="field-error" id="movienameError"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="heroInput">Hero <span class="req">*</span></label>
+          <input type="text" id="heroInput" name="hero" placeholder="e.g., Sam Worthington" maxlength="100" required>
+          <span class="field-error" id="heroError"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ratingInput">Rating (0 – 10) <span class="req">*</span></label>
+            <input type="number" id="ratingInput" name="rating" placeholder="7.9" min="0" max="10" step="0.1" required>
+            <span class="field-error" id="ratingError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="dateInput">Release Year <span class="req">*</span></label>
+            <input type="number" id="dateInput" name="date" placeholder="2009" min="1888" max="2100" step="1" required>
+            <span class="field-error" id="dateError"></span>
+          </div>
+        </div>
+
+        <div class="form-api-error" id="formApiError" role="alert" hidden></div>
+
+        <div class="modal-actions">
+          <button class="secondary-btn" id="cancelFormBtn" type="button">Cancel</button>
+          <button class="primary-btn" id="submitFormBtn" type="submit">Save Movie</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="overlay" id="deleteOverlay" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="overlay-backdrop" data-close="delete"></div>
+    <div class="modal-card modal-compact">
+      <div class="delete-icon-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+        </svg>
+      </div>
+      <h2 id="deleteModalTitle">Delete movie?</h2>
+      <p class="delete-message" id="deleteMessage">This action permanently removes the movie from MySQL.</p>
+      <div class="form-api-error" id="deleteApiError" role="alert" hidden></div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="cancelDeleteBtn" type="button">Cancel</button>
+        <button class="danger-btn" id="confirmDeleteBtn" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
